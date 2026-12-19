@@ -1,0 +1,16 @@
+{
+  "textures": {
+    "particle": "transfer_labels:block/itemstack_extract",
+    "label": "transfer_labels:block/itemstack_extract"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 0.05],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#label" },
+        "south": { "uv": [16, 0, 0, 16], "texture": "#label" }
+      }
+    }
+  ]
+}
