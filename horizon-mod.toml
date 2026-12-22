@@ -1,30 +1,62 @@
 id = "transfer_labels"
 name = "Transfer Labels"
-version = "0.2.2"
+version = "0.2.29"
 description = """A port of Transfer Labels (https://github.com/Buuz135/Transfer-Labels, MIT, by Buuz135)
 for Horizon. A label is an item stuck to one block face: it joins the block behind that face and the
-block across it, and moves items between them on the level's tick. This package carries both
-item-stack labels. The extract label pulls from the block it is stuck to into the block across the
-face; the insert label is the same pair the other way round, filling the block it is stuck to. A
-label is attached by right-clicking a block face with it in hand, one item used up, and removed by
-left-clicking the labelled face with a label in hand, which returns the item it was attached with
-and the copies its amount and speed upgrades stand for; cancelling the click is what keeps a chest
+block across it, and moves items or fluids between them on the level's tick. This package carries the
+item-stack labels and the fluid labels. The extract label pulls from the block it is stuck to into the
+block across the face; the insert label is the same pair the other way round, filling the block it is
+stuck to. A label is attached by right-clicking a block face with it in hand, one item used up, and
+removed by left-clicking the labelled face with a label in hand, which returns the item it was attached
+with and the copies its amount and speed upgrades stand for; cancelling the click is what keeps a chest
 from opening and the block from breaking. Each label acts once every (20 - min(speed, 38) / 2) game
 ticks (one item every 20 ticks with no upgrade, one a tick at 38 speed upgrades) and moves 1 +
 amount items per activation (1 to 64), one transition per label, so an item the destination refuses
-stays in its slot. The filter is a whitelist or a blacklist (blacklist is the default, as upstream)
-with 20 slots and the normal (same item id), mod (same namespace) and regulating (keep N at the
-destination, at most four per operation) kinds. Labels are level state, saved with the dimension's
-attachments, so a label and its direction survive a save and a reload.
-/transfer_labels list|info|filter|type|entry|clear|amount|speed|remove configures a label by
-position and face, standing in for the GUI this slice does not carry. Recipes: the extract and
-insert labels (2 each, hopper / wooden chest / redstone in opposite order) and the two shapeless
-conversions between them. Not yet ported: the four fluid labels; the tag and exact_count filter
-kinds (refused, not silently ignored); the label's menu and screen, so the command sets upgrade
-counts without the upgrade items in slots; the label accessor; the client billboard and its own
-click shape; removing a label when its block is broken; and comparing item components in the
-filter. MIT: the original copyright and permission notices travel inside the package as LICENSE and
-LICENSE-NOTICE.md."""
+stays in its slot. A fluid label moves millibuckets instead: 100 per unit of the same amount rule
+(100 mB with no upgrade, a whole bucket at amount 9), and a destination that takes whole levels only,
+like a cauldron, gets what its levels can hold. The filter is a whitelist or a blacklist (blacklist is
+the default, as upstream) with 20 slots and the normal (same id), mod (same namespace), regulating
+(keep N at the destination; at most four items per operation, no such cap for fluids), tag (an
+entry names an item or fluid tag and its members match; a bucket entry keeps one of the fluid's own
+tags beside it, and a stack put in the grid keeps one of its own tags; a click on the kind button
+scrolls that tag through the tags of the item or fluid the entry names, a right click back) and exact_count (an entry names an item
+and a number, and one operation moves exactly that many, gathered across the source's slots, or
+nothing at all; a destination that refuses one entry's exact insert is not the end - the next
+source slot is tried, as upstream keeps walking its slots) kinds. Labels
+are level state, saved with the dimension's attachments, so a label and its direction survive a save
+and a reload. A label comes off when the block it is stuck to is broken or replaced; a chest that
+only turns keeps it. Right-clicking a label with the label accessor (or a label in hand) opens its
+menu: the filter grid, the whitelist and filter-kind buttons and the amount and speed upgrade slots,
+which hold copies of the label item. The menu is the mod's own content menu type, its screen laid
+out by the mod and drawn by the game, and a click moves nothing by itself - the mod's menu handler
+edits the label, the menu's backed filter slot writes the label's own storage, and closing keeps
+the change.
+In a fluid label's filter grid a bucket names the fluid it holds (1,000 mB for a bucket), which is the
+number the exact and regulating kinds read; the click is a ghost one, so the bucket stays in hand, and
+the grid slot draws that bucket because a fluid is no item. A bucket shift-clicked in from the
+player's inventory names its fluid the same way, into the first entry of that fluid or the first
+empty slot.
+/transfer_labels list|info|filter|type|entry|clear|step|amount|speed|remove configures a label by
+position and face as well. Recipes: the extract and
+insert labels (2 each, hopper / wooden chest / redstone in opposite order), the fluid labels (2 each,
+a bucket in place of the chest) and the four shapeless conversions between them. The menu takes
+every click the stock container screen sends: plain picks and places, shift-click between the
+inventory and the label's slots, number-key swaps, drops (a drop over a slot moves nothing while
+the cursor carries a stack; outside the menu the carried stack drops), the creative middle-click
+clone, the double-click gather and quick-craft drags. A filter entry made from a real stack
+- a plain stack too - names exactly that stack, in the exact_count gather and in the regulating
+destination count; an entry made by the command, which names no
+components, keeps the item rule. A label's billboard is drawn on the face it covers, as upstream
+draws it: the label's own texture on the face, full bright. Over the menu the mod's own client
+half draws what the stock chest screen cannot: every entry's number, a fluid entry as the fluid
+itself rather than its bucket, and a step button; the mouse wheel over a filter slot steps that
+entry's number, and the step button cycles the wheel's step, which a freshly opened menu starts at
+x1. Not yet ported: the label's own click
+shape, so a label on a covered face cannot be clicked.
+The label accessor's recipe is carried as well (four copper ingots around any
+label), with the common `c:ingots/copper` tag declared over `minecraft:copper_ingot`.
+MIT: the original copyright and permission notices travel inside the
+package as LICENSE and LICENSE-NOTICE.md."""
 authors = ["Buuz135", "AdLf0208"]
 # A native mod: Rust in src/, compiled by the launcher against the game build [native] pins,
 # beside data/ and assets/. The id is the resource namespace and the only identity: Cargo's
@@ -39,5 +71,5 @@ capabilities = ["registries"]
 
 [native]
 game = "26.3"
-horizon = "0a875da91dbb0fdcb7ba8c42c11341aa229af51a"
+horizon = "7ec3f5b46c2cd06bff377e8080bffef3e7edff19"
 mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"

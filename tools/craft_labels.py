@@ -19,8 +19,16 @@ What it proves, in this order:
 3. the shapeless extract → insert conversion makes one insert label from one extract
    label, consumption asserted;
 4. the shapeless insert → extract conversion makes one extract label back;
-5. the *control*: the extract grid with an iron ingot where the hopper belongs makes
-   nothing, so the recipe really reads its keys instead of matching any column.
+4b. the **fluid** extract and insert labels (`" R " / " C " / " H "` with a bucket
+   for `C`), and the two fluid conversions, the same way;
+4c. the **label accessor** (`"RCR" / " R " / " R "`): `C` is one carried label and `R`
+   the common `c:ingots/copper` tag this package declares over
+   `minecraft:copper_ingot`, so the grid takes the tag route (not a hard-coded
+   ingot) and makes one accessor, consuming the label and the four ingots;
+5. the *controls*: the extract grid with an iron ingot where the hopper belongs makes
+   nothing, and the accessor grid with one iron ingot in an `R` slot makes nothing
+   (iron is not a member of `c:ingots/copper`), so each recipe really reads its keys
+   instead of matching any column or any ingot.
 
 Exit 1 with the observed result on the first mismatch. `NEGATIVE=1` flips step 1's
 count assertion (it expects the wrong number), so the run MUST exit 1.
@@ -38,15 +46,22 @@ NEGATIVE = os.environ.get("NEGATIVE") == "1"
 GRID = list(range(100, 109))
 RESULT = 200
 TOP, MIDDLE, BOTTOM = 101, 104, 107
+LEFT, RIGHT = 100, 102
 CENTRE = 104
 # The crafted stack goes into the first hotbar slot, where `select 1` holds it.
 HOTBAR = 0
 
 EXTRACT = "transfer_labels:itemstack_extract_transfer_label"
 INSERT = "transfer_labels:itemstack_insert_transfer_label"
+FLUID_EXTRACT = "transfer_labels:fluidstack_extract_transfer_label"
+FLUID_INSERT = "transfer_labels:fluidstack_insert_transfer_label"
+LABEL_ACCESSOR = "transfer_labels:label_accessor"
 CHEST = "minecraft:chest"
 HOPPER = "minecraft:hopper"
 REDSTONE = "minecraft:redstone"
+BUCKET = "minecraft:bucket"
+COPPER = "minecraft:copper_ingot"
+IRON = "minecraft:iron_ingot"
 
 
 def main() -> int:
@@ -235,6 +250,58 @@ def main() -> int:
     held(EXTRACT, 1, "insert -> extract")
     print("  insert -> extract: 1, the insert label consumed")
 
+    # ---------------------------------------------------------------- fluid labels
+    print("== the carried fluid extract recipe crafts 2 from a bucket ==")
+    setup([(HOPPER, 1), (BUCKET, 1), (REDSTONE, 1)])
+    place(REDSTONE, [TOP])
+    place(BUCKET, [MIDDLE])
+    place(HOPPER, [BOTTOM])
+    expect_result(FLUID_EXTRACT, 2, "fluid extract: redstone / bucket / hopper")
+    take_into_hotbar()
+    consumed([HOPPER, BUCKET, REDSTONE], "fluid extract")
+    held(FLUID_EXTRACT, 2, "fluid extract")
+    print("  fluid extract: 2 crafted, hopper + bucket + redstone consumed")
+
+    print("== the carried fluid insert recipe crafts 2 from the mirrored grid ==")
+    setup([(HOPPER, 1), (BUCKET, 1), (REDSTONE, 1)])
+    place(HOPPER, [TOP])
+    place(BUCKET, [MIDDLE])
+    place(REDSTONE, [BOTTOM])
+    expect_result(FLUID_INSERT, 2, "fluid insert: hopper / bucket / redstone")
+    take_into_hotbar()
+    consumed([HOPPER, BUCKET, REDSTONE], "fluid insert")
+    held(FLUID_INSERT, 2, "fluid insert")
+    print("  fluid insert: 2 crafted, hopper + bucket + redstone consumed")
+
+    print("== the shapeless fluid extract -> insert conversion crafts 1 ==")
+    setup([(FLUID_EXTRACT, 1)])
+    place(FLUID_EXTRACT, [CENTRE])
+    expect_result(FLUID_INSERT, 1, "fluid extract -> insert")
+    take_into_hotbar()
+    consumed([FLUID_EXTRACT], "fluid extract -> insert")
+    held(FLUID_INSERT, 1, "fluid extract -> insert")
+    print("  fluid extract -> insert: 1, the fluid extract label consumed")
+
+    print("== the shapeless fluid insert -> extract conversion crafts 1 ==")
+    setup([(FLUID_INSERT, 1)])
+    place(FLUID_INSERT, [CENTRE])
+    expect_result(FLUID_EXTRACT, 1, "fluid insert -> extract")
+    take_into_hotbar()
+    consumed([FLUID_INSERT], "fluid insert -> extract")
+    held(FLUID_EXTRACT, 1, "fluid insert -> extract")
+    print("  fluid insert -> extract: 1, the fluid insert label consumed")
+
+    # ---------------------------------------------------------------- label accessor
+    print("== the label accessor recipe crafts 1 from a label and four copper ingots ==")
+    setup([(EXTRACT, 1), (COPPER, 4)])
+    place(EXTRACT, [TOP])
+    place(COPPER, [LEFT, RIGHT, CENTRE, BOTTOM])
+    expect_result(LABEL_ACCESSOR, 1, "accessor: RCR / R / R, the tag in every R slot")
+    take_into_hotbar()
+    consumed([EXTRACT, COPPER], "accessor")
+    held(LABEL_ACCESSOR, 1, "accessor")
+    print("  accessor: 1 crafted, the label and four copper ingots consumed")
+
     # ---------------------------------------------------------------- control
     print("== control: the extract grid with an iron ingot makes nothing ==")
     setup([("minecraft:iron_ingot", 1), (CHEST, 1), (REDSTONE, 1)])
@@ -244,9 +311,17 @@ def main() -> int:
     expect_result(None, 0, "control: iron ingot where the hopper belongs")
     print("  the recipe reads its keys: an iron ingot in the hopper slot makes nothing")
 
+    print("== control: the accessor grid with an iron ingot in an R slot makes nothing ==")
+    setup([(EXTRACT, 1), (COPPER, 3), (IRON, 1)])
+    place(EXTRACT, [TOP])
+    place(COPPER, [LEFT, RIGHT, CENTRE])
+    place(IRON, [BOTTOM])
+    expect_result(None, 0, "control: iron ingot where a copper ingot belongs")
+    print("  the tag is read: an iron ingot is no member of c:ingots/copper")
+
     run("close")
     wait(3)
-    print("RECIPES PASS: 4 carried recipes crafted the way they declare, the control made nothing")
+    print("RECIPES PASS: 9 carried recipes crafted the way they declare, the controls made nothing")
     return 0
 
 

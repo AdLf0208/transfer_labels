@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": [
+      "transfer_labels:fluidstack_extract_transfer_label",
+      "transfer_labels:itemstack_extract_transfer_label",
+      "transfer_labels:itemstack_insert_transfer_label",
+      "transfer_labels:fluidstack_insert_transfer_label"
+    ],
+    "R": "#c:ingots/copper"
+  },
+  "pattern": [
+    "RCR",
+    " R ",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "transfer_labels:label_accessor"
+  }
+}
